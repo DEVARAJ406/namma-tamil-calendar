@@ -1,0 +1,192 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
+import '../core/theme/app_theme.dart';
+import '../features/calendar/monthly_calendar_screen.dart';
+import '../features/festivals/festivals_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/panchangam/panchangam_screen.dart';
+import '../features/reminders/reminders_screen.dart';
+import '../features/search/search_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../services/ad_service.dart';
+import 'app_state.dart';
+
+class NammaTamilCalendarApp extends StatefulWidget {
+  final AppState? initialState;
+  const NammaTamilCalendarApp({super.key, this.initialState});
+
+  @override
+  State<NammaTamilCalendarApp> createState() => _NammaTamilCalendarAppState();
+}
+
+class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
+    with WidgetsBindingObserver {
+  late final AppState _appState;
+  int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _appState = widget.initialState ?? AppState();
+    if (widget.initialState == null) {
+      _appState.initialize();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    if (widget.initialState == null) {
+      _appState.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      AdService.instance.showAppOpenIfReady();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _appState,
+      builder: (context, _) {
+        final s = AppStrings(_appState.isTamil);
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: AppConstants.appNameEn,
+          theme: AppTheme.lightTheme(_appState.fontScale),
+          darkTheme: AppTheme.darkTheme(_appState.fontScale),
+          themeMode: _appState.themeMode,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale('ta', 'IN'),
+            Locale('en', 'US'),
+          ],
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear(_appState.fontScale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: Scaffold(
+            appBar: AppBar(
+              title: Text(
+                s.appTitle,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: s.search,
+                  icon: const Icon(Icons.search),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SearchScreen(
+                          appState: _appState,
+                          onOpenPanchangam: () =>
+                              setState(() => _selectedIndex = 2),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                IconButton(
+                  tooltip: s.reminders,
+                  icon: const Icon(Icons.notifications_outlined),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => RemindersScreen(appState: _appState),
+                      ),
+                    );
+                  },
+                ),
+                TextButton(
+                  onPressed: _appState.toggleLanguage,
+                  child: Text(
+                    _appState.isTamil ? 'ENG' : 'தமிழ்',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            body: SafeArea(
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: [
+                  HomeScreen(
+                    appState: _appState,
+                    onNavigateTab: (idx) => setState(() => _selectedIndex = idx),
+                  ),
+                  MonthlyCalendarScreen(
+                    appState: _appState,
+                    onOpenPanchangam: () => setState(() => _selectedIndex = 2),
+                  ),
+                  PanchangamScreen(appState: _appState),
+                  FestivalsScreen(appState: _appState),
+                  SettingsScreen(appState: _appState),
+                ],
+              ),
+            ),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (idx) {
+                setState(() => _selectedIndex = idx);
+                // Safe non-intrusive interstitial check only when switching to Festivals
+                if (idx == 3) {
+                  AdService.instance.showInterstitialIfReady();
+                }
+              },
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home),
+                  label: s.tabHome,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  selectedIcon: const Icon(Icons.calendar_month),
+                  label: s.tabCalendar,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.wb_sunny_outlined),
+                  selectedIcon: const Icon(Icons.wb_sunny),
+                  label: s.tabPanchangam,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.celebration_outlined),
+                  selectedIcon: const Icon(Icons.celebration),
+                  label: s.tabFestivals,
+                ),
+                NavigationDestination(
+                  icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings),
+                  label: s.tabSettings,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
