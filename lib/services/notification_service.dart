@@ -166,8 +166,6 @@ class NotificationService {
         tzTarget,
         _details(isPersonal: true),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: match,
       );
     } catch (_) {
@@ -178,8 +176,6 @@ class NotificationService {
         tzTarget,
         _details(isPersonal: true),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: match,
       );
     }
@@ -232,8 +228,6 @@ class NotificationService {
           tzTarget,
           _details(isPersonal: false),
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
         );
       } catch (_) {}
     }
