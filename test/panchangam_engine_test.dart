@@ -35,6 +35,12 @@ void main() {
       expect(newYear.tamilYearTa, 'பிலவங்க');
       expect(newYear.tamilMonthEn, 'Chithirai');
       expect(newYear.tamilDay, 1);
+
+      final dec2027 =
+          DrikPanchangamEngine.getTamilDate(DateTime(2027, 12, 25), chennai);
+      expect(dec2027.tamilYearEn, 'Plavanga');
+      expect(dec2027.tamilMonthEn, 'Margazhi');
+      expect(dec2027.thiruvalluvarYear, 2058);
     });
 
     test('Year-independent engine works cleanly for 2028+', () {

@@ -59,9 +59,11 @@ class DrikPanchangamEngine {
     }
 
     // Tamil year changes at Chithirai 1 (monthIndex == 0).
-    // If we are in Thai (9), Maasi (10), or Panguni (11), it belongs to previous year's Chithirai cycle.
+    // Gregorian Jan–Apr days in Margazhi (8), Thai (9), Maasi (10), or Panguni (11)
+    // belong to the previous Gregorian year's Chithirai cycle.
+    final isBeforeChithirai = normalized.month <= 4 && currentMonthIdx >= 8;
     final tamilYearBase =
-        currentMonthIdx >= 9 ? normalized.year - 1 : normalized.year;
+        isBeforeChithirai ? normalized.year - 1 : normalized.year;
     final tamilYearIndex = ((tamilYearBase - 1987) % 60 + 60) % 60;
 
     // Thiruvalluvar year changes on Thai 1 (monthIndex == 9).

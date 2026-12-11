@@ -88,15 +88,20 @@ class MonthlyCalendarScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                gregorianTitle,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.bold,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    gregorianTitle,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 2),
                               PopupMenuButton<int>(
                                 icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
                                 onSelected: (y) => appState.setCalendarMonthYear(y, month),
@@ -167,7 +172,7 @@ class MonthlyCalendarScreen extends StatelessWidget {
                 itemCount: gridRows * 7,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 7,
-                  childAspectRatio: 0.78,
+                  childAspectRatio: 0.72,
                   crossAxisSpacing: 4,
                   mainAxisSpacing: 4,
                 ),
@@ -390,12 +395,17 @@ class MonthlyCalendarScreen extends StatelessWidget {
                 ),
               ],
             ),
-            Text(
-              '${d.day}',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isRed ? AppTheme.holidayRed : null,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${d.day}',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isRed ? AppTheme.holidayRed : null,
+                  ),
+                ),
               ),
             ),
             Row(
@@ -475,9 +485,15 @@ class MonthlyCalendarScreen extends StatelessWidget {
       dense: true,
       leading: Icon(icon, color: color, size: 20),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      trailing: Text(
-        text,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 165),
+        child: Text(
+          text,
+          textAlign: TextAlign.end,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
       ),
     );
   }
