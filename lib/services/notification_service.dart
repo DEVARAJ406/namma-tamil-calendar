@@ -17,37 +17,42 @@ class NotificationService {
 
   Future<void> init() async {
     if (_initialized) return;
-    tz_data.initializeTimeZones();
+    try {
+      tz_data.initializeTimeZones();
 
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(initSettings);
+      const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const initSettings = InitializationSettings(android: androidInit);
+      await _plugin.initialize(initSettings);
 
-    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
 
-    await androidImpl?.createNotificationChannel(
-      const AndroidNotificationChannel(
-        _reminderChannelId,
-        'Personal & Event Reminders',
-        description: 'Offline reminders for birthdays, anniversaries & events',
-        importance: Importance.high,
-        playSound: true,
-        enableVibration: true,
-      ),
-    );
+      await androidImpl?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          _reminderChannelId,
+          'Personal & Event Reminders',
+          description: 'Offline reminders for birthdays, anniversaries & events',
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+        ),
+      );
 
-    await androidImpl?.createNotificationChannel(
-      const AndroidNotificationChannel(
-        _festivalChannelId,
-        'Festival & Daily Alerts',
-        description: 'Tamil calendar festivals, holidays & daily Tamil date alerts',
-        importance: Importance.defaultImportance,
-        playSound: true,
-      ),
-    );
+      await androidImpl?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          _festivalChannelId,
+          'Festival & Daily Alerts',
+          description:
+              'Tamil calendar festivals, holidays & daily Tamil date alerts',
+          importance: Importance.defaultImportance,
+          playSound: true,
+        ),
+      );
 
-    _initialized = true;
+      _initialized = true;
+    } catch (_) {
+      _initialized = false;
+    }
   }
 
   Future<bool> requestPermissions() async {
@@ -187,12 +192,13 @@ class NotificationService {
     required bool enabled,
     required bool isTamil,
   }) async {
-    await init();
-    const baseId = 70000;
-    for (var i = 0; i < 20; i++) {
-      await _plugin.cancel(baseId + i);
-    }
-    if (!enabled) return;
+    try {
+      await init();
+      const baseId = 70000;
+      for (var i = 0; i < 20; i++) {
+        await _plugin.cancel(baseId + i);
+      }
+      if (!enabled) return;
 
     final now = DateTime.now();
     final upcoming = events
@@ -220,17 +226,18 @@ class NotificationService {
           : 'Tomorrow: ${ev.nameEn}';
       final body = ev.displayDescription(isTamil);
 
-      try {
-        await _plugin.zonedSchedule(
-          baseId + i,
-          title,
-          body,
-          tzTarget,
-          _details(isPersonal: false),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        );
-      } catch (_) {}
-    }
+        try {
+          await _plugin.zonedSchedule(
+            baseId + i,
+            title,
+            body,
+            tzTarget,
+            _details(isPersonal: false),
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        } catch (_) {}
+      }
+    } catch (_) {}
   }
 
   Future<void> triggerTestNotification({required bool isTamil}) async {

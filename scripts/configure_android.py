@@ -52,6 +52,14 @@ def patch_manifest(manifest_path: Path) -> None:
     if "com.google.android.gms.ads.APPLICATION_ID" not in text:
         text = text.replace("</application>", f"{admob_meta}    </application>", 1)
 
+    impeller_meta = (
+        '        <meta-data\n'
+        '            android:name="io.flutter.embedding.android.EnableImpeller"\n'
+        '            android:value="false"/>\n'
+    )
+    if "io.flutter.embedding.android.EnableImpeller" not in text:
+        text = text.replace("</application>", f"{impeller_meta}    </application>", 1)
+
     # Scheduled notification boot & exact alarm receivers for flutter_local_notifications
     receivers = (
         '        <receiver android:exported="false" '
@@ -135,11 +143,23 @@ def patch_app_gradle_groovy(path: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def write_proguard_rules(android_dir: Path) -> None:
+    rules_path = android_dir / "app" / "proguard-rules.pro"
+    rules = """-keep class com.dexterous.flutterlocalnotifications.** { *; }
+-keep class com.google.gson.** { *; }
+-keep class com.google.android.gms.ads.** { *; }
+-dontwarn com.google.android.gms.ads.**
+"""
+    rules_path.write_text(rules, encoding="utf-8")
+
+
 def main() -> None:
     android_dir = Path("android")
     manifest = android_dir / "app" / "src" / "main" / "AndroidManifest.xml"
     if manifest.exists():
         patch_manifest(manifest)
+
+    write_proguard_rules(android_dir)
 
     kts = android_dir / "app" / "build.gradle.kts"
     groovy = android_dir / "app" / "build.gradle"

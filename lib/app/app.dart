@@ -82,107 +82,112 @@ class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: Scaffold(
-            appBar: AppBar(
-              title: Text(
-                s.appTitle,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-              actions: [
-                IconButton(
-                  tooltip: s.search,
-                  icon: const Icon(Icons.search),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => SearchScreen(
-                          appState: _appState,
-                          onOpenPanchangam: () =>
-                              setState(() => _selectedIndex = 2),
+          home: Builder(
+            builder: (navContext) => Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  s.appTitle,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+                actions: [
+                  IconButton(
+                    tooltip: s.search,
+                    icon: const Icon(Icons.search),
+                    onPressed: () {
+                      Navigator.push(
+                        navContext,
+                        MaterialPageRoute(
+                          builder: (_) => SearchScreen(
+                            appState: _appState,
+                            onOpenPanchangam: () =>
+                                setState(() => _selectedIndex = 2),
+                          ),
                         ),
+                      );
+                    },
+                  ),
+                  IconButton(
+                    tooltip: s.reminders,
+                    icon: const Icon(Icons.notifications_outlined),
+                    onPressed: () {
+                      Navigator.push(
+                        navContext,
+                        MaterialPageRoute(
+                          builder: (_) => RemindersScreen(appState: _appState),
+                        ),
+                      );
+                    },
+                  ),
+                  TextButton(
+                    onPressed: _appState.toggleLanguage,
+                    child: Text(
+                      _appState.isTamil ? 'ENG' : 'தமிழ்',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
-                    );
-                  },
-                ),
-                IconButton(
-                  tooltip: s.reminders,
-                  icon: const Icon(Icons.notifications_outlined),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => RemindersScreen(appState: _appState),
-                      ),
-                    );
-                  },
-                ),
-                TextButton(
-                  onPressed: _appState.toggleLanguage,
-                  child: Text(
-                    _appState.isTamil ? 'ENG' : 'தமிழ்',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-              ],
-            ),
-            body: SafeArea(
-              child: IndexedStack(
-                index: _selectedIndex,
-                children: [
-                  HomeScreen(
-                    appState: _appState,
-                    onNavigateTab: (idx) => setState(() => _selectedIndex = idx),
-                  ),
-                  MonthlyCalendarScreen(
-                    appState: _appState,
-                    onOpenPanchangam: () => setState(() => _selectedIndex = 2),
-                  ),
-                  PanchangamScreen(appState: _appState),
-                  FestivalsScreen(appState: _appState),
-                  SettingsScreen(appState: _appState),
                 ],
               ),
-            ),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (idx) {
-                setState(() => _selectedIndex = idx);
-                // Safe non-intrusive interstitial check only when switching to Festivals
-                if (idx == 3) {
-                  AdService.instance.showInterstitialIfReady();
-                }
-              },
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home),
-                  label: s.tabHome,
+              body: SafeArea(
+                child: IndexedStack(
+                  index: _selectedIndex,
+                  children: [
+                    HomeScreen(
+                      appState: _appState,
+                      onNavigateTab: (idx) =>
+                          setState(() => _selectedIndex = idx),
+                    ),
+                    MonthlyCalendarScreen(
+                      appState: _appState,
+                      onOpenPanchangam: () =>
+                          setState(() => _selectedIndex = 2),
+                    ),
+                    PanchangamScreen(appState: _appState),
+                    FestivalsScreen(appState: _appState),
+                    SettingsScreen(appState: _appState),
+                  ],
                 ),
-                NavigationDestination(
-                  icon: const Icon(Icons.calendar_month_outlined),
-                  selectedIcon: const Icon(Icons.calendar_month),
-                  label: s.tabCalendar,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.wb_sunny_outlined),
-                  selectedIcon: const Icon(Icons.wb_sunny),
-                  label: s.tabPanchangam,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.celebration_outlined),
-                  selectedIcon: const Icon(Icons.celebration),
-                  label: s.tabFestivals,
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.settings_outlined),
-                  selectedIcon: const Icon(Icons.settings),
-                  label: s.tabSettings,
-                ),
-              ],
+              ),
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (idx) {
+                  setState(() => _selectedIndex = idx);
+                  // Safe non-intrusive interstitial check only when switching to Festivals
+                  if (idx == 3) {
+                    AdService.instance.showInterstitialIfReady();
+                  }
+                },
+                destinations: [
+                  NavigationDestination(
+                    icon: const Icon(Icons.home_outlined),
+                    selectedIcon: const Icon(Icons.home),
+                    label: s.tabHome,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    selectedIcon: const Icon(Icons.calendar_month),
+                    label: s.tabCalendar,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.wb_sunny_outlined),
+                    selectedIcon: const Icon(Icons.wb_sunny),
+                    label: s.tabPanchangam,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.celebration_outlined),
+                    selectedIcon: const Icon(Icons.celebration),
+                    label: s.tabFestivals,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.settings_outlined),
+                    selectedIcon: const Icon(Icons.settings),
+                    label: s.tabSettings,
+                  ),
+                ],
+              ),
             ),
           ),
         );
