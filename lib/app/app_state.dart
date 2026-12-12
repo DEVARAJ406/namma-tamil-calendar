@@ -59,11 +59,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
 
     // Schedule upcoming festival alerts in background without blocking UI
-    NotificationService.instance.scheduleUpcomingFestivalAlerts(
-      events: events,
-      enabled: festivalAlertsEnabled,
-      isTamil: isTamil,
-    );
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      NotificationService.instance.scheduleUpcomingFestivalAlerts(
+        events: events,
+        enabled: festivalAlertsEnabled,
+        isTamil: isTamil,
+      );
+    });
   }
 
   Future<void> toggleLanguage() async {

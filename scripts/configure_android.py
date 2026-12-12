@@ -52,14 +52,6 @@ def patch_manifest(manifest_path: Path) -> None:
     if "com.google.android.gms.ads.APPLICATION_ID" not in text:
         text = text.replace("</application>", f"{admob_meta}    </application>", 1)
 
-    impeller_meta = (
-        '        <meta-data\n'
-        '            android:name="io.flutter.embedding.android.EnableImpeller"\n'
-        '            android:value="false"/>\n'
-    )
-    if "io.flutter.embedding.android.EnableImpeller" not in text:
-        text = text.replace("</application>", f"{impeller_meta}    </application>", 1)
-
     # Scheduled notification boot & exact alarm receivers for flutter_local_notifications
     receivers = (
         '        <receiver android:exported="false" '
@@ -106,6 +98,20 @@ def patch_app_gradle_kts(path: Path) -> None:
             )
         else:
             text += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+    if "isMinifyEnabled" not in text:
+        if re.search(r"release\s*\{", text):
+            text = re.sub(
+                r"(release\s*\{)",
+                r"\1\n            isMinifyEnabled = false\n            isShrinkResources = false",
+                text,
+                count=1,
+            )
+        elif 'getByName("release") {' in text:
+            text = text.replace(
+                'getByName("release") {',
+                'getByName("release") {\n            isMinifyEnabled = false\n            isShrinkResources = false',
+                1,
+            )
     path.write_text(text, encoding="utf-8")
 
 

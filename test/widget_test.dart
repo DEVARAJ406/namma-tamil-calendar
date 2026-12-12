@@ -59,4 +59,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pongal (Thai 1)'), findsOneWidget);
   });
+
+  testWidgets('Namma Tamil Calendar launches cleanly with default AppState',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const NammaTamilCalendarApp());
+    await tester.pump();
+    expect(find.text('நம்ம தமிழ் காலண்டர்'), findsOneWidget);
+  });
 }

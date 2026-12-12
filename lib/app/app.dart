@@ -61,6 +61,7 @@ class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: AppConstants.appNameEn,
+          locale: Locale(_appState.isTamil ? 'ta' : 'en'),
           theme: AppTheme.lightTheme(_appState.fontScale),
           darkTheme: AppTheme.darkTheme(_appState.fontScale),
           themeMode: _appState.themeMode,
@@ -132,24 +133,7 @@ class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
                 ],
               ),
               body: SafeArea(
-                child: IndexedStack(
-                  index: _selectedIndex,
-                  children: [
-                    HomeScreen(
-                      appState: _appState,
-                      onNavigateTab: (idx) =>
-                          setState(() => _selectedIndex = idx),
-                    ),
-                    MonthlyCalendarScreen(
-                      appState: _appState,
-                      onOpenPanchangam: () =>
-                          setState(() => _selectedIndex = 2),
-                    ),
-                    PanchangamScreen(appState: _appState),
-                    FestivalsScreen(appState: _appState),
-                    SettingsScreen(appState: _appState),
-                  ],
-                ),
+                child: _buildActiveScreen(),
               ),
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _selectedIndex,
@@ -193,5 +177,31 @@ class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
         );
       },
     );
+  }
+
+  Widget _buildActiveScreen() {
+    switch (_selectedIndex) {
+      case 0:
+        return HomeScreen(
+          appState: _appState,
+          onNavigateTab: (idx) => setState(() => _selectedIndex = idx),
+        );
+      case 1:
+        return MonthlyCalendarScreen(
+          appState: _appState,
+          onOpenPanchangam: () => setState(() => _selectedIndex = 2),
+        );
+      case 2:
+        return PanchangamScreen(appState: _appState);
+      case 3:
+        return FestivalsScreen(appState: _appState);
+      case 4:
+        return SettingsScreen(appState: _appState);
+      default:
+        return HomeScreen(
+          appState: _appState,
+          onNavigateTab: (idx) => setState(() => _selectedIndex = idx),
+        );
+    }
   }
 }
