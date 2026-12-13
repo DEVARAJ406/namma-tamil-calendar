@@ -71,8 +71,8 @@ class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [
-            Locale('ta', 'IN'),
-            Locale('en', 'US'),
+            Locale('ta'),
+            Locale('en'),
           ],
           builder: (context, child) {
             final mq = MediaQuery.of(context);

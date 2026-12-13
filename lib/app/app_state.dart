@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/cities_data.dart';
@@ -36,8 +37,15 @@ class AppState extends ChangeNotifier {
   List<UserReminder> reminders = [];
   Set<String> favouriteDates = {};
   bool isLoading = true;
+  Timer? _festivalScheduleTimer;
 
   CityLocation get currentCity => CitiesData.findById(selectedCityId);
+
+  @override
+  void dispose() {
+    _festivalScheduleTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> initialize() async {
     try {
@@ -59,7 +67,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
 
     // Schedule upcoming festival alerts in background without blocking UI
-    Future<void>.delayed(const Duration(seconds: 2), () {
+    _festivalScheduleTimer?.cancel();
+    _festivalScheduleTimer = Timer(const Duration(seconds: 2), () {
       NotificationService.instance.scheduleUpcomingFestivalAlerts(
         events: events,
         enabled: festivalAlertsEnabled,
