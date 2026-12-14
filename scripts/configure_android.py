@@ -129,12 +129,15 @@ def patch_app_gradle_kts(path: Path) -> None:
             text += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
 
     # Optional release keystore wiring when android/key.properties exists
+    if "import java.util.Properties" not in text:
+        text = "import java.util.Properties\n" + text
+
     if "keystorePropertiesFile" not in text:
         keystore_header = (
             'val keystorePropertiesFile = rootProject.file("key.properties")\n'
-            'val keystoreProperties = java.util.Properties()\n'
+            'val keystoreProperties = Properties()\n'
             'if (keystorePropertiesFile.exists()) {\n'
-            '    keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))\n'
+            '    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }\n'
             '}\n\n'
         )
         text = text.replace("android {", f"{keystore_header}android {{", 1)
