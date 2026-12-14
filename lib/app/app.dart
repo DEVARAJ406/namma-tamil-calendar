@@ -120,6 +120,15 @@ class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
                       );
                     },
                   ),
+                  IconButton(
+                    tooltip: _appState.isTamil ? 'தீம் மாற்று' : 'Switch Theme',
+                    icon: Icon(
+                      _appState.themeMode == ThemeMode.dark
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                    ),
+                    onPressed: _appState.toggleLightDarkTheme,
+                  ),
                   TextButton(
                     onPressed: _appState.toggleLanguage,
                     child: Text(

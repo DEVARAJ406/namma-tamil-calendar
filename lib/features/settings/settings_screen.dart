@@ -101,19 +101,21 @@ class SettingsScreen extends StatelessWidget {
                   child: SegmentedButton<ThemeMode>(
                     segments: [
                       ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text(isTamil ? 'கணினி' : 'System'),
-                      ),
-                      ButtonSegment(
                         value: ThemeMode.light,
-                        label: Text(isTamil ? 'பகல்' : 'Light'),
+                        icon: const Icon(Icons.light_mode_outlined, size: 18),
+                        label: Text(isTamil ? 'வெள்ளை (பகல்)' : 'Light'),
                       ),
                       ButtonSegment(
                         value: ThemeMode.dark,
-                        label: Text(isTamil ? 'இரவு' : 'Dark'),
+                        icon: const Icon(Icons.dark_mode_outlined, size: 18),
+                        label: Text(isTamil ? 'இருள் (இரவு)' : 'Dark'),
                       ),
                     ],
-                    selected: {appState.themeMode},
+                    selected: {
+                      appState.themeMode == ThemeMode.dark
+                          ? ThemeMode.dark
+                          : ThemeMode.light,
+                    },
                     onSelectionChanged: (v) => appState.setThemeMode(v.first),
                   ),
                 ),

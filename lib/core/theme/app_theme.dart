@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppTheme {
   static const Color templeMaroon = Color(0xFF8B1E1E);
   static const Color templeGold = Color(0xFFD97706);
-  static const Color warmCream = Color(0xFFFFF9F1);
+  static const Color warmCream = Color(0xFFFCFAF7);
   static const Color auspiciousGreen = Color(0xFF1B7A43);
   static const Color holidayRed = Color(0xFFC62828);
   static const Color saffronAmber = Color(0xFFC47A32);
@@ -58,26 +58,26 @@ class AppTheme {
         secondary: const Color(0xFFF5B041),
         brightness: Brightness.dark,
       ),
-      scaffoldBackgroundColor: const Color(0xFF14110F),
+      scaffoldBackgroundColor: const Color(0xFF1C1816),
     );
 
     return base.copyWith(
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF231916),
+        backgroundColor: Color(0xFF28211E),
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
-        color: const Color(0xFF1F1A17),
+        color: const Color(0xFF26211E),
         elevation: 1,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF332924)),
+          side: const BorderSide(color: Color(0xFF3A312C)),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: const Color(0xFF1B1613),
+        backgroundColor: const Color(0xFF221D1A),
         indicatorColor: const Color(0xFFE59866).withValues(alpha: 0.2),
         labelTextStyle: WidgetStateProperty.all(
           TextStyle(

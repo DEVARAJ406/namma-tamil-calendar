@@ -26,8 +26,18 @@ void main() {
     await tester.pumpWidget(NammaTamilCalendarApp(initialState: testState));
     await tester.pumpAndSettle();
 
-    // Verify Tamil title appears initially
+    // Verify Tamil title and Light theme default initially
     expect(find.text('நம்ம தமிழ் காலண்டர்'), findsOneWidget);
+    expect(testState.themeMode, ThemeMode.light);
+
+    // Toggle Light -> Dark -> Light via AppBar button
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pumpAndSettle();
+    expect(testState.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.byIcon(Icons.light_mode_outlined));
+    await tester.pumpAndSettle();
+    expect(testState.themeMode, ThemeMode.light);
 
     // Toggle to English
     await tester.tap(find.text('ENG'));

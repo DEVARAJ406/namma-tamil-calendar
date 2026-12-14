@@ -1,7 +1,7 @@
 name: namma_tamil_calendar
 description: "Namma Tamil Calendar (நம்ம தமிழ் காலண்டர்) - Bilingual 2027+ Tamil Calendar, Drik Panchangam, Festivals, TN Govt Holidays, Rasi Palan & Offline Reminders."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.6.0 <4.0.0'

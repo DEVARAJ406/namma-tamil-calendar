@@ -22,7 +22,7 @@ class AppState extends ChangeNotifier {
   static const _kFestivalAlerts = 'pref_festival_alerts';
 
   bool isTamil = true;
-  ThemeMode themeMode = ThemeMode.system;
+  ThemeMode themeMode = ThemeMode.light;
   String selectedCityId = 'chennai';
   bool hasUserChosenCity = false;
   double fontScale = 1.0;
@@ -51,7 +51,7 @@ class AppState extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       isTamil = prefs.getBool(_kIsTamil) ?? true;
-      final themeIdx = prefs.getInt(_kThemeMode) ?? 0;
+      final themeIdx = prefs.getInt(_kThemeMode) ?? ThemeMode.light.index;
       themeMode = ThemeMode.values[themeIdx.clamp(0, 2)];
       selectedCityId = prefs.getString(_kCityId) ?? 'chennai';
       hasUserChosenCity = prefs.getBool(_kCityChosen) ?? false;
@@ -103,6 +103,12 @@ class AppState extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_kThemeMode, mode.index);
     } catch (_) {}
+  }
+
+  Future<void> toggleLightDarkTheme() async {
+    final next =
+        themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    await setThemeMode(next);
   }
 
   Future<void> setCity(String cityId) async {
