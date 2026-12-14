@@ -245,9 +245,24 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Center(
-          child: Text(
-            '${AppConstants.appNameEn} • v${AppConstants.versionLabel}',
-            style: Theme.of(context).textTheme.bodySmall,
+          child: Column(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/images/app_logo.png',
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${AppConstants.appNameEn} • v${AppConstants.versionLabel}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
         ),
       ],

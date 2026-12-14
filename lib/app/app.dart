@@ -86,10 +86,30 @@ class _NammaTamilCalendarAppState extends State<NammaTamilCalendarApp>
           home: Builder(
             builder: (navContext) => Scaffold(
               appBar: AppBar(
-                title: Text(
-                  s.appTitle,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 18),
+                titleSpacing: 12,
+                title: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        'assets/images/app_logo.png',
+                        width: 30,
+                        height: 30,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            const Icon(Icons.calendar_month, size: 24),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        s.appTitle,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 17),
+                      ),
+                    ),
+                  ],
                 ),
                 actions: [
                   IconButton(

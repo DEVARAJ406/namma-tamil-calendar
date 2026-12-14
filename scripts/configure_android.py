@@ -11,6 +11,7 @@ and wires Play Store release signing when android/key.properties is present.
 import os
 from pathlib import Path
 import re
+import shutil
 
 
 # Google AdMob official Test App ID for Android.
@@ -216,12 +217,55 @@ def patch_app_gradle_groovy(path: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def install_launcher_icons(android_dir: Path) -> None:
+    icons_root = Path("assets") / "icons" / "android"
+    res_dir = android_dir / "app" / "src" / "main" / "res"
+    if not icons_root.exists() or not res_dir.exists():
+        return
+
+    for dpi in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+        src = icons_root / f"mipmap-{dpi}" / "ic_launcher.png"
+        dst_dir = res_dir / f"mipmap-{dpi}"
+        if src.exists():
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst_dir / "ic_launcher.png")
+
+    fg_src = icons_root / "drawable-xxxhdpi" / "ic_launcher_foreground.png"
+    if fg_src.exists():
+        fg_dst_dir = res_dir / "drawable-xxxhdpi"
+        fg_dst_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fg_src, fg_dst_dir / "ic_launcher_foreground.png")
+
+        values_dir = res_dir / "values"
+        values_dir.mkdir(parents=True, exist_ok=True)
+        (values_dir / "ic_launcher_background.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<resources>\n'
+            '    <color name="ic_launcher_background">#0E2746</color>\n'
+            '</resources>\n',
+            encoding="utf-8",
+        )
+
+        anydpi_dir = res_dir / "mipmap-anydpi-v26"
+        anydpi_dir.mkdir(parents=True, exist_ok=True)
+        adaptive_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            '    <background android:drawable="@color/ic_launcher_background"/>\n'
+            '    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n'
+            '</adaptive-icon>\n'
+        )
+        (anydpi_dir / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
+        (anydpi_dir / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
+
+
 def main() -> None:
     android_dir = Path("android")
     manifest = android_dir / "app" / "src" / "main" / "AndroidManifest.xml"
     if manifest.exists():
         patch_manifest(manifest)
 
+    install_launcher_icons(android_dir)
     write_proguard_rules(android_dir)
 
     kts = android_dir / "app" / "build.gradle.kts"
