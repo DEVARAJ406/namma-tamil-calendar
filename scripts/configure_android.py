@@ -90,11 +90,14 @@ def write_proguard_rules(android_dir: Path) -> None:
 -keep class com.google.android.ump.** { *; }
 -dontwarn com.google.android.gms.ads.**
 
-# Preserve SQLite / Flutter embedding hooks
+# Preserve SQLite / Flutter embedding hooks & silence optional Play Core deferred-component refs
 -keep class com.tekartik.sqflite.** { *; }
 -keep class io.flutter.app.** { *; }
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.embedding.** { *; }
+-dontwarn com.google.android.play.core.**
+-dontwarn javax.annotation.**
+-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
 """
     rules_path.write_text(rules, encoding="utf-8")
 
