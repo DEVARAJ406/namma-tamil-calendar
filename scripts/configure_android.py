@@ -161,15 +161,12 @@ def patch_app_gradle_kts(path: Path) -> None:
         )
         text = text.replace("    buildTypes {", signing_block, 1)
 
-    # Enable R8 shrinking + proguard rules + conditional release signing
+    # Keep R8 shrinking disabled so Flutter plugin reflection/registration is never
+    # stripped; APK size reduction is achieved cleanly via --split-per-abi.
     release_block = (
         '        release {\n'
-        '            isMinifyEnabled = true\n'
-        '            isShrinkResources = true\n'
-        '            proguardFiles(\n'
-        '                getDefaultProguardFile("proguard-android-optimize.txt"),\n'
-        '                "proguard-rules.pro"\n'
-        '            )\n'
+        '            isMinifyEnabled = false\n'
+        '            isShrinkResources = false\n'
         '            signingConfig = if (keystorePropertiesFile.exists()) {\n'
         '                signingConfigs.getByName("release")\n'
         '            } else {\n'

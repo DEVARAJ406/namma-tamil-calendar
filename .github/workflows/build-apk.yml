@@ -71,8 +71,8 @@ jobs:
           [ -n "$ADMOB_INTERSTITIAL_ID" ] && DART_DEFINES="$DART_DEFINES --dart-define=ADMOB_INTERSTITIAL_ID=$ADMOB_INTERSTITIAL_ID"
           [ -n "$ADMOB_APP_OPEN_ID" ] && DART_DEFINES="$DART_DEFINES --dart-define=ADMOB_APP_OPEN_ID=$ADMOB_APP_OPEN_ID"
 
-          flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug-info $DART_DEFINES
-          flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info $DART_DEFINES
+          flutter build apk --release --split-per-abi $DART_DEFINES
+          flutter build appbundle --release $DART_DEFINES
 
       - name: Upload Compact ARM64 Release APK
         uses: actions/upload-artifact@v4
